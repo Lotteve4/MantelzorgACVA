@@ -18,13 +18,13 @@ library(tidyverse)
 
 Dinsdag deden we een significantietoets in vijf stappen. Vandaag doen we precies hetzelfde in R.
 
-| Stap | Wat doe je?                  | Vandaag in R                         |
-|------|------------------------------|--------------------------------------|
-| 1    | Aannames controleren         | `glimpse()`, `summarise()`, `count()`, `ggplot()` |
-| 2    | Hypothesen opstellen         | zelf nadenken                        |
-| 3    | Toetsingsgrootheid berekenen | eerst met de hand, dan `t.test()` en `prop.test()` |
-| 4    | P-waarde bepalen             | `pt()` en `pnorm()`                  |
-| 5    | Conclusie in de context      | zelf opschrijven                     |
+| Stap | Wat doe je? | Vandaag in R |
+|----|----|----|
+| 1 | Aannames controleren | `glimpse()`, `summarise()`, `count()`, `ggplot()` |
+| 2 | Hypothesen opstellen | zelf nadenken |
+| 3 | Toetsingsgrootheid berekenen | eerst met de hand, dan `t.test()` en `prop.test()` |
+| 4 | P-waarde bepalen | `pt()` en `pnorm()` |
+| 5 | Conclusie in de context | zelf opschrijven |
 
 # Deel 1 - De data
 
@@ -67,6 +67,8 @@ kittens_2023 <- kittens |>
   filter(year == 2023)
 
 kittens_2023
+
+unique(kittens$provincie)
 ```
 
 Nu is elke rij één provincie: 12 waarnemingen.
@@ -161,8 +163,7 @@ $$t = \frac{\bar{x} - \mu_0}{se} \qquad \text{met} \qquad se = \frac{s}{\sqrt{n}
 Eerst de drie ingrediënten.
 
 ```{r t_ingredienten}
-n        <- nrow(kittens_2023)
-x_streep <- mean(kittens_2023$number_of_kittens)
+
 s        <- sd(kittens_2023$number_of_kittens)
 
 n
@@ -426,10 +427,10 @@ Niet verwerpen betekent niet dat $H_0$ bewezen is. De data passen bij 80%, maar 
 
 ## 4.1 Wanneer welke?
 
-| Variabele                 | Parameter | Toets   | Verdeling                    | In R          |
-|---------------------------|-----------|---------|------------------------------|---------------|
-| Categorisch (ja/nee)      | $p$       | z-toets | standaardnormaal             | `prop.test()` |
-| Kwantitatief (een getal)  | $\mu$     | t-toets | t-verdeling met $df = n - 1$ | `t.test()`    |
+| Variabele | Parameter | Toets | Verdeling | In R |
+|----|----|----|----|----|
+| Categorisch (ja/nee) | $p$ | z-toets | standaardnormaal | `prop.test()` |
+| Kwantitatief (een getal) | $\mu$ | t-toets | t-verdeling met $df = n - 1$ | `t.test()` |
 
 ## 4.2 Waarom een andere verdeling?
 
@@ -469,14 +470,14 @@ Een journalist schrijft: "In een gemiddelde county heeft 18% van de volwassenen 
 ### 5.1 Laad `midwest.csv` in en bekijk de variabele `percollege`
 
 ```{r oefening_inladen}
-
+midwest <- midwest
 ```
 
 ### 5.2 Schrijf de hypothesen op
 
-$H_0$:
+$H_0$: p = 0.18
 
-$H_a$:
+$H_a$: p = niet 0.18
 
 ### 5.3 Bereken n, gemiddelde, mediaan en standaarddeviatie van `percollege`
 

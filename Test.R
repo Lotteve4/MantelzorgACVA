@@ -26,3 +26,34 @@ kerst <- as.Date("25-12-2026",
                  format = "%d-%m-%Y")
 kerst - vandaag
 vandaag + 7 
+
+kittens$number_extra_cute_kittens
+kittens_rds
+
+unique(kittens$provincie)
+
+sub(" ", "-", "b naan. directie")
+sub("-", " ", kittens$provincie)
+unique(sub("-", "", kittens$provincie))
+
+library(tidyverse)
+
+kittens |> 
+  count(provincie) |>
+  unique()
+
+ggplot
+
+kittens_rds
+unique(kittens$provincie)
+unique(kittens$provincie)
+
+kittens |> filter(provincie == "Noord-Holland") |>
+  mean(number_of_kittens)
+
+5 + 2
+
+kerst - vandaag
+
+vandaag <- as.Date("2026-11-15")
+kerst - vandaag
