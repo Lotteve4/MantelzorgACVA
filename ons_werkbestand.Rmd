@@ -17,7 +17,9 @@ summary(cars)
 ```
 
 ```{r}
-
+Data_mantelzorg <- read_delim("data/Data mantelzorg.csv", 
+    delim = ";", escape_double = FALSE, trim_ws = TRUE)
+View(Data_mantelzorg)
 ```
 
 # Senna
@@ -37,6 +39,10 @@ summary(cars)
 ```{r}
 
 ```
+
+
+
+
 
 
 
