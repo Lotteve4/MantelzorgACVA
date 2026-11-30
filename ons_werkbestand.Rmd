@@ -16,11 +16,74 @@ Ik werk hier
 summary(cars)
 ```
 
+## Data Inladen
+
 ```{r}
-Data_mantelzorg <- read_delim("data/Data mantelzorg.csv", 
-    delim = ";", escape_double = FALSE, trim_ws = TRUE)
-View(Data_mantelzorg)
+# Pakket laden (nodig voor filteren)
+library(dplyr)
+
+# Data Inladen
+Leefbaarometer_scores_gemeenten_2002_2024 <- read.delim(
+  "data/Leefbaarometer-scores gemeenten 2002-2024.csv",
+  sep = ",",
+  dec = "."
+)
+
+Data_mantelzorg <- read.delim(
+  "data/Data mantelzorg.csv",
+  sep = ";",
+  dec = "."
+)
+
 ```
+
+## Data Filteren
+
+```{r}
+# Data Filteren
+
+# Alleen de rijen met jaar 2024 selecteren
+Leefbaarometer_2024 <- Leefbaarometer_scores_gemeenten_2002_2024 %>%
+    filter(
+    jaar == 2024,
+    gm_naam %in% c("Huizen", "Amsterdam", "Rotterdam", "Berkelland")
+    )
+
+# Spaties verwijderen en alleen gemeentecodes (GM) behouden
+Data_mantelzorg <- Data_mantelzorg %>%
+  mutate(WijkenEnBuurten = trimws(WijkenEnBuurten))
+
+Data_mantelzorg_filtered <- Data_mantelzorg %>%
+  filter(grepl("^GM", WijkenEnBuurten)) %>%
+  semi_join(
+    Leefbaarometer_2024,
+    by = c("WijkenEnBuurten" = "gm_code")
+  )
+
+# Nieuwe gefilterde datasets bekijken
+View(Leefbaarometer_2024)
+View(Data_mantelzorg_filtered)
+```
+
+## Categorie Aanmaken
+
+```{r}
+Data_mantelzorg_hoog_laag <- Data_mantelzorg_filtered %>%
+  mutate(
+    Mantelzorger_30 = as.numeric(
+      gsub(",", ".", Mantelzorger_30)
+    ),
+    Mantelzorg_categorie = if_else(
+      Mantelzorger_30 > 13.7,
+      "Hoog",
+      "Laag"
+    )
+  )
+
+# Dataset bekijken
+View(Data_mantelzorg_hoog_laag)
+```
+
 
 # Senna
  senna werkt hier
@@ -36,18 +99,14 @@ View(Data_mantelzorg)
  
 # lotte
 
-
 ```{r}
-library(readr)
-Leefbaarometer_scores_buurten_2002_2024_test02 <- read_csv("data/Leefbaarometer-scores buurten 2002-2024.csv")
-
-
-View(leefbaarometer_scores_buurten_2002_2024_test02)
-
-summary(leefbaarometer_scores_buurten_2002_2024_test02)
-
 
 ```
+
+
+
+
+
 
 
 # Emma
@@ -55,10 +114,6 @@ summary(leefbaarometer_scores_buurten_2002_2024_test02)
 ```{r}
 
 ```
-
-
-
-
 
 
 
