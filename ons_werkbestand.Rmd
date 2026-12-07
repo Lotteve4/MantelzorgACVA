@@ -485,13 +485,17 @@ Data_overig_buurten %>%
 
 ```
 
-
+Bestandnamen:
+Data_overig_GOED
+Leefbaarometer_scores_buurten_2002_2024_test02
+Data_mantelzorg_test01
 
 ##Overige data buurtatlas
 ```{r}
-View(Data_buurtatlas_overig)
+View(Data_overig_GOED)
 
-summary(Data_buurtatlas_overig)
+summary(Data_overig_GOED)
+
 ```
 
 
