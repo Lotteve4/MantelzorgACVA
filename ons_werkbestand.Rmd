@@ -29,41 +29,193 @@ Leefbaarometer_scores_gemeenten_2002_2024 <- read.delim(
   dec = "."
 )
 
-Data_mantelzorg <- read.delim(
+Data_mantelzorg <- read.csv2(
   "data/Data mantelzorg.csv",
-  sep = ";",
+  dec = ".",
+  stringsAsFactors = FALSE
+)
+
+unique(Data_mantelzorg$Perioden)
+
+# Pakket laden (nodig voor filteren)
+library(dplyr)
+
+# Data Inladen leefbaarheidsometer
+Leefbaarometer_scores_gemeenten_2002_2024 <- read.delim(
+  "data/Leefbaarometer-scores gemeenten 2002-2024.csv",
+  sep = ",",
   dec = "."
 )
 
+
+r
+# 6. Leefbaarometer buurten inladen
+
+Leefbaarometer_buurten <- read.delim(
+  "data/Leefbaarometer-scores buurten 2002-2024.csv",
+  sep = ",",
+  dec = "."
+)
+
+
+
+#  Buurtatlasbestand inladen
+
+
+
+# Eerste 6 rijen bekijken
+
+head(Buurtatlas)
+
+# 7. Kolommen Leefbaarometer buurten controleren
+
+names(Leefbaarometer_buurten)
 ```
+
+```{r}
+# 8. Leefbaarometer filteren op buurten en jaar 2024
+
+Leefbaarometer_buurten_2024 <- Leefbaarometer_buurten %>%
+  filter(jaar == 2024)
+
+
+
+# 9. Mantelzorg en Leefbaarometer samenvoegen
+
+Data_leefbaarheid <- left_join(
+  Data_mantelzorg_buurten,
+  Leefbaarometer_buurten_2024,
+  by = c("WijkenEnBuurten" = "bu_code")
+)
+
+# 10. Controleren of de koppeling gelukt is
+
+names(Data_leefbaarheid)
+
+summary(Data_leefbaarheid$lbm)
+
+
+# 11. Ontbrekende leefbaarheidsscores controleren
+
+Data_leefbaarheid %>%
+  filter(is.na(lbm)) %>%
+  select(Gemeentenaam_1, WijkenEnBuurten, bu_naam)
+
 
 ## Data Filteren
 
+```
+
 ```{r}
+# 12. Ontbrekende buurtcodes controleren
+
+Data_mantelzorg_buurten %>%
+  filter(WijkenEnBuurten == "BU0363AD01")
+
+Leefbaarometer_buurten_2024 %>%
+  filter(bu_code == "BU0363AD01")
+
+
+r
+# 13. Aantal ontbrekende leefbaarheidsscores per gemeente
+
+Data_leefbaarheid %>%
+  filter(is.na(lbm)) %>%
+  count(Gemeentenaam_1)
+```
+
 # Data Filteren
+# Data filteren op buurten
+names(Data_mantelzorg)
 
-# Alleen de rijen met jaar 2024 selecteren
-Leefbaarometer_2024 <- Leefbaarometer_scores_gemeenten_2002_2024 %>%
-    filter(
-    jaar == 2024,
-    gm_naam %in% c("Huizen", "Amsterdam", "Rotterdam", "Berkelland")
+# Data filteren op buurten
+
+Data_mantelzorg_buurten <- Data_mantelzorg %>%
+  mutate(
+    WijkenEnBuurten = trimws(WijkenEnBuurten),
+    Gemeentenaam_1 = trimws(Gemeentenaam_1),
+    Mantelzorger_30 = as.numeric(
+      gsub(",", ".", Mantelzorger_30)
     )
-
-# Spaties verwijderen en alleen gemeentecodes (GM) behouden
-Data_mantelzorg <- Data_mantelzorg %>%
-  mutate(WijkenEnBuurten = trimws(WijkenEnBuurten))
-
-Data_mantelzorg_filtered <- Data_mantelzorg %>%
-  filter(grepl("^GM", WijkenEnBuurten)) %>%
-  semi_join(
-    Leefbaarometer_2024,
-    by = c("WijkenEnBuurten" = "gm_code")
+  ) %>%
+  filter(
+    grepl("^BU", WijkenEnBuurten),
+    Perioden == "2024JJ00",
+    Gemeentenaam_1 %in% c(
+      "Huizen", "Amsterdam", "Rotterdam", "Berkelland"
+    )
   )
 
-# Nieuwe gefilterde datasets bekijken
-View(Leefbaarometer_2024)
-View(Data_mantelzorg_filtered)
+# Dataset bekijken
+View(Data_mantelzorg_buurten)
+
 ```
+
+```{r}
+Data_mantelzorg_buurten %>%
+  count(Gemeentenaam_1)
+```
+
+
+
+```{r}
+
+# data indele op hoog en laag
+Data_mantelzorg_hoog_laag <- Data_mantelzorg_buurten %>%
+  mutate(
+    Mantelzorg_categorie = if_else(
+      Mantelzorger_30 > 13.7,
+      "Hoog",
+      "Laag"
+    )
+  )
+```
+
+
+```{r}
+#checken of het klopt:
+
+Data_mantelzorg_hoog_laag %>%
+  count(Mantelzorg_categorie)
+```
+```{r}
+Data_mantelzorg_hoog_laag %>%
+  summarise(
+    aantal_observaties = n(),
+    unieke_buurten = n_distinct(WijkenEnBuurten)
+  )
+```
+```{r}
+# 4. Leeftijdscategorie controleren
+
+Data_mantelzorg_buurten %>%
+  count(Leeftijd)
+```
+```{r}
+# 5. Leeftijdscodes controleren
+
+Data_mantelzorg %>%
+  select(Leeftijd, Codering_3, WijkenEnBuurten, Mantelzorger_30) %>%
+  distinct() %>%
+  filter(
+    WijkenEnBuurten == "BU0363AA01"
+  )
+```
+```{r}
+# 5. Beschikbare leeftijdscategorieën controleren
+
+Data_mantelzorg %>%
+  distinct(Leeftijd, Codering_3) %>%
+  arrange(Leeftijd)
+```
+```{r}
+# 5. Leeftijdscodes bekijken
+
+Data_mantelzorg %>%
+  distinct(Leeftijd) %>%
+  arrange(Leeftijd)
+```
+
 
 ## Categorie Aanmaken
 
@@ -84,6 +236,8 @@ Data_mantelzorg_hoog_laag <- Data_mantelzorg_filtered %>%
 View(Data_mantelzorg_hoog_laag)
 ```
 
+```
+
 
 # Senna
  senna werkt hier
@@ -93,31 +247,17 @@ View(Data_mantelzorg_hoog_laag)
 ```
  
  
-
  
-# Lotte
+ 
+ 
+ 
+# lotte
 
-##Volledige data leefbaarometer
 ```{r}
-
-
-library(readr)
-Leefbaarometer_scores_buurten_2002_2024_test02 <- read_csv("data/Leefbaarometer-scores buurten 2002-2024.csv")
-
-
-View(leefbaarometer_scores_buurten_2002_2024_test02)
-
-summary(leefbaarometer_scores_buurten_2002_2024_test02)
-
 
 ```
 
-##Volledige data mantelzorg
-```{r}
-View(Data_mantelzorg_test01)
 
-summary(Data_mantelzorg_test01)
-```
 
 
 
@@ -127,19 +267,10 @@ summary(Data_mantelzorg_test01)
 
 ```{r}
 
-
 ```
 
 
 
-<<<<<<< HEAD
-
-
-
-
-
-=======
->>>>>>> 96817fe9fa8f3410d47d349c5fb57fe96afdbe83
 ## Including Plots
 
 You can also embed plots, for example:
