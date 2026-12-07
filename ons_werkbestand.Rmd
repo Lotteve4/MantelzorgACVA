@@ -119,7 +119,12 @@ View(Data_mantelzorg_test01)
 summary(Data_mantelzorg_test01)
 ```
 
+##Overige data buurtatlas
+```{r}
+View(Data_buurtatlas_overig)
 
+summary(Data_buurtatlas_overig)
+```
 
 
 
