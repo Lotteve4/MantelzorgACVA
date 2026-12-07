@@ -278,7 +278,12 @@ View(Data_mantelzorg_hoog_laag)
 
 
 
+##Overige data buurtatlas
+```{r}
+View(Data_buurtatlas_overig)
 
+summary(Data_buurtatlas_overig)
+```
 
 
 
