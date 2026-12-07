@@ -59,18 +59,37 @@ Leefbaarometer_buurten <- read.delim(
 
 
 
-#  Buurtatlasbestand inladen
+# 14. Buurtatlas opnieuw inladen
 
+Buurtatlas <- read.csv2(
+  "data/50150NED_UntypedDataSet_20261111144159.csv",
+  stringsAsFactors = FALSE
+)
 
+# 15. Buurtatlas bekijken
 
-# Eerste 6 rijen bekijken
+names(Buurtatlas)
 
 head(Buurtatlas)
+
+View(Buurtatlas)
+
+# 16. Eerste regels Buurtatlas bekijken
+
+print(head(Buurtatlas, 10))
 
 # 7. Kolommen Leefbaarometer buurten controleren
 
 names(Leefbaarometer_buurten)
 ```
+
+
+```{r}
+# 18. Kolomnamen Buurtatlas bekijken
+
+print(names(Buurtatlas))
+```
+
 
 ```{r}
 # 8. Leefbaarometer filteren op buurten en jaar 2024
