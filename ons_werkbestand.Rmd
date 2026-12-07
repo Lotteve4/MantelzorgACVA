@@ -95,10 +95,11 @@ View(Data_mantelzorg_hoog_laag)
  
 
  
-# lotte
+# Lotte
 
+Volledige data
 ```{r}
-<<<<<<< HEAD
+
 
 library(readr)
 Leefbaarometer_scores_buurten_2002_2024_test02 <- read_csv("data/Leefbaarometer-scores buurten 2002-2024.csv")
@@ -108,12 +109,15 @@ View(leefbaarometer_scores_buurten_2002_2024_test02)
 
 summary(leefbaarometer_scores_buurten_2002_2024_test02)
 
-=======
->>>>>>> 96817fe9fa8f3410d47d349c5fb57fe96afdbe83
 
 ```
 
+##Volledige data mantelzorg
+```{r}
+View(Data_mantelzorg_test01)
 
+summary(Data_mantelzorg_test01)
+```
 
 
 
@@ -122,6 +126,7 @@ summary(leefbaarometer_scores_buurten_2002_2024_test02)
 # Emma
 
 ```{r}
+
 
 ```
 
