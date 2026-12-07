@@ -57,7 +57,15 @@ Leefbaarometer_buurten <- read.delim(
   dec = "."
 )
 
+#. Overige gegevens (Buurtatlas) inladen
 
+library(readxl)
+
+Data_overig <- read_excel("data/data_overig.xlsx")
+
+# 20. Kolomnamen overige gegevens bekijken
+
+names(Data_overig)
 
 # 14. Buurtatlas opnieuw inladen
 
@@ -66,17 +74,12 @@ Buurtatlas <- read.csv2(
   stringsAsFactors = FALSE
 )
 
-# 15. Buurtatlas bekijken
 
-names(Buurtatlas)
+# Eerste 10 regels bekijken
 
-head(Buurtatlas)
+View(Data_overig)
 
-View(Buurtatlas)
 
-# 16. Eerste regels Buurtatlas bekijken
-
-print(head(Buurtatlas, 10))
 
 # 7. Kolommen Leefbaarometer buurten controleren
 
@@ -101,11 +104,20 @@ Leefbaarometer_buurten_2024 <- Leefbaarometer_buurten %>%
 
 # 9. Mantelzorg en Leefbaarometer samenvoegen
 
-Data_leefbaarheid <- left_join(
-  Data_mantelzorg_buurten,
-  Leefbaarometer_buurten_2024,
-  by = c("WijkenEnBuurten" = "bu_code")
-)
+# . Buurtatlas en Leefbaarometer samenvoegen
+
+Data_buurtanalyse <- Data_overig_buurten %>%
+  left_join(
+    Leefbaarometer_buurten_2024,
+    by = c("WijkenEnBuurten" = "bu_code")
+  )
+
+r
+# 26. Resultaat Buurtatlas en Leefbaarometer bekijken
+
+View(Data_buurtanalyse)
+
+summary(Data_buurtanalyse$lbm)
 
 # 10. Controleren of de koppeling gelukt is
 
@@ -120,10 +132,178 @@ Data_leefbaarheid %>%
   filter(is.na(lbm)) %>%
   select(Gemeentenaam_1, WijkenEnBuurten, bu_naam)
 
+# 27. Buurtatlas controleren op aantallen per regio
 
-## Data Filteren
+Data_overig_buurten %>%
+  count(substr(WijkenEnBuurten, 1, 2))
+
+
+# 28. Buurtatlas filteren op de vier gemeenten
+
+Data_overig_vier_gemeenten <- Data_overig_buurten %>%
+  filter(
+    WijkenEnBuurten %in% Data_mantelzorg_buurten$WijkenEnBuurten
+  )
+
+# 29. Aantal buurten per gemeente controleren
+
+Data_overig_vier_gemeenten %>%
+  count(WijkenEnBuurten)
 
 ```
+
+
+
+```{r}
+# 30. Leeftijdscategorieën per buurt bekijken
+
+Data_overig_vier_gemeenten %>%
+  filter(WijkenEnBuurten == "BU0363AA01") %>%
+  select(
+    WijkenEnBuurten,
+    Leeftijd,
+    GoedErvarenGezondheid_4,
+    HeelVeelStressAfg4Weken_17,
+    MoeiteMetRondkomen_32
+  )
+
+# 31. Uitsplitsingen in de Buurtatlas bekijken
+
+Data_overig_vier_gemeenten %>%
+  filter(WijkenEnBuurten == "BU0363AA01") %>%
+  select(
+    Leeftijd,
+    Marges,
+    GoedErvarenGezondheid_4,
+    HeelVeelStressAfg4Weken_17,
+    MoeiteMetRondkomen_32
+  )
+
+
+# 32. Alleen totaalcijfers selecteren uit de Buurtatlas
+
+Data_overig_totaal <- Data_overig_vier_gemeenten %>%
+  filter(Marges == "MW00000")
+
+
+r
+# 33. Controleren hoeveel observaties per buurt overblijven
+
+Data_overig_totaal %>%
+  count(WijkenEnBuurten)
+
+# 34. Leeftijdscodes en bijbehorende omschrijvingen bekijken
+
+Data_overig_totaal %>%
+  distinct(Leeftijd)
+```
+
+
+```{r}
+# 35. Leeftijdscodes in de mantelzorgdata bekijken
+
+Data_mantelzorg_buurten %>%
+  distinct(Leeftijd)
+
+# 36. Leeftijdscodes controleren
+
+Data_mantelzorg %>%
+  distinct(Leeftijd, ID) %>%
+  head(15)
+
+# 37. Beschikbare leeftijdscodes en marges controleren
+
+Data_mantelzorg_buurten %>%
+  distinct(Leeftijd, Marges)
+
+# 38. Leeftijdscodes en bijbehorende omschrijvingen
+
+unique(Data_mantelzorg$Leeftijd)
+```
+
+```{r}
+# 40. Buurtatlas met alle leeftijdscategorieën behouden
+
+Data_overig_definitief <- Data_overig_vier_gemeenten %>%
+  filter(Marges == "MW00000")
+
+# 41. Mantelzorgdata met alle leeftijdscategorieën behouden
+
+Data_mantelzorg_definitief <- Data_mantelzorg_buurten
+
+# 42. Aantal observaties controleren
+
+Data_overig_definitief %>%
+  count(Leeftijd)
+
+Data_mantelzorg_definitief %>%
+  count(Leeftijd)
+# 43. Definitieve onderzoekstabel maken
+
+Data_onderzoekstabel <- Data_mantelzorg_definitief %>%
+  left_join(
+    Data_overig_definitief,
+    by = c("WijkenEnBuurten", "Leeftijd"),
+    suffix = c("_mantelzorg", "_buurtatlas")
+  ) %>%
+  left_join(
+    Leefbaarometer_buurten_2024,
+    by = c("WijkenEnBuurten" = "bu_code")
+  )
+
+# 44. Definitieve onderzoekstabel bekijken
+
+View(Data_onderzoekstabel)
+
+# 45. Aantal observaties en buurten controleren
+
+Data_onderzoekstabel %>%
+  summarise(
+    aantal_observaties = n(),
+    unieke_buurten = n_distinct(WijkenEnBuurten)
+  )
+
+
+
+# 48. Mantelzorgcategorie opnieuw aanmaken
+
+Data_onderzoekstabel <- Data_onderzoekstabel %>%
+  mutate(
+    Mantelzorger_30 = as.numeric(
+      gsub(",", ".", Mantelzorger_30)
+    ),
+    Mantelzorg_categorie = if_else(
+      Mantelzorger_30 > 13.7,
+      "Hoog",
+      "Laag"
+    )
+  )
+
+
+
+# 50. Definitieve onderzoekstabel met gemeente
+
+Data_onderzoekstabel_netjes <- Data_onderzoekstabel %>%
+  select(
+    Gemeentenaam_1,
+    WijkenEnBuurten,
+    Leeftijd,
+    Mantelzorger_30,
+    Mantelzorg_categorie,
+    GoedErvarenGezondheid_4,
+    HeelVeelStressAfg4Weken_17,
+    MoeiteMetRondkomen_32,
+    lbm
+  )
+
+View(Data_onderzoekstabel_netjes)
+
+View(Data_onderzoekstabel_netjes)
+
+```
+
+
+
 
 ```{r}
 # 12. Ontbrekende buurtcodes controleren
@@ -255,7 +435,36 @@ Data_mantelzorg_hoog_laag <- Data_mantelzorg_filtered %>%
 View(Data_mantelzorg_hoog_laag)
 ```
 
+```\
+
+
+```{r}
+# 22. Buurtatlas filteren op buurten en jaar 2024
+
+Data_overig_buurten <- Data_overig %>%
+  mutate(
+    WijkenEnBuurten = trimws(WijkenEnBuurten)
+  ) %>%
+  filter(
+    grepl("^BU", WijkenEnBuurten),
+    Perioden == "2024JJ00"
+  )
+
+# 23. Aantal buurten in de Buurtatlas controleren
+
+Data_overig_buurten %>%
+  count(Leeftijd)
 ```
+```{r}
+# 24. Leeftijdscodes in beide bestanden vergelijken
+
+Data_mantelzorg_buurten %>%
+  count(Leeftijd)
+
+Data_overig_buurten %>%
+  count(Leeftijd)
+```
+
 
 
 # Senna
